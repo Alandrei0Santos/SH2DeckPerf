@@ -1,0 +1,73 @@
+name: Bug Report
+description: Report a crash, visual glitch, or installer problem
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Fill out what you can — screenshots and logs help a lot.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Steam Deck (SteamOS)
+        - Linux Desktop
+        - Windows 10 / 11
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the issue happen?
+      options:
+        - Installer
+        - Steam Deck Graphics Preset
+        - Sharper Menus & Portraits
+        - Dumpy Ringo / デッカリンゴ
+        - Uninstall / Restore
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: SH2DeckPerf Version
+      placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and attach screenshots if helpful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Click...
+        3. See error...
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: |
+        Paste relevant lines from:
+        - Linux / Steam Deck installer log: `~/.cache/sh2deckperf/installer.log`
+        - Windows installer log: `%LOCALAPPDATA%\sh2deckperf\installer.log`
+        - In-game plugin log: `<game folder>/BepInEx/LogOutput.log`
+      render: text
+    validations:
+      required: false
