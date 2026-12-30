@@ -1,0 +1,59 @@
+name: Build & Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install AppImage deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils squashfs-tools curl
+      - name: Build Linux AppImage
+        run: bash installer/packaging/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: dist/SH2DeckPerf-Installer-Linux-x64.AppImage
+
+  build-windows:
+    name: Build Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller, UnityPy & Pillow
+        run: python -m pip install --upgrade pip pyinstaller UnityPy Pillow
+      - name: Package Windows EXE
+        run: python installer/packaging/build_windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist/SH2DeckPerf-Installer-Windows-x64.exe
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-artifacts/linux-appimage/SH2DeckPerf-Installer-Linux-x64.AppImage
+            release-artifacts/windows-exe/SH2DeckPerf-Installer-Windows-x64.exe
